@@ -1,0 +1,36 @@
+# Cursor Rules — AgencyFlow
+
+## Stack (do not deviate without updating this file)
+- Monorepo: pnpm workspaces
+- apps/web: Next.js 14 (App Router), TypeScript, Tailwind CSS, shadcn/ui
+- apps/api: NestJS, TypeScript, Prisma ORM, PostgreSQL
+- apps/worker: Node.js, BullMQ, Redis
+- packages/shared: shared TypeScript types/DTOs used by web, api, and worker
+
+## Conventions
+- All money/config secrets via env vars, never hardcoded. Reference `.env.example` for required vars.
+- All DB access goes through Prisma — no raw SQL except for RLS policy migrations.
+- Every tenant-scoped table query MUST filter by `agency_id` and, where applicable, `workspace_id`.
+  Never write a query that could leak cross-tenant data.
+- OAuth tokens for social accounts are always encrypted before storage (see
+  docs/02-system-architecture.md section 6) — never store or log raw tokens.
+- All calls to Meta Graph API / YouTube Data API happen server-side only (api or worker apps),
+  never from apps/web client components.
+- Background/scheduled work (publishing, analytics sync, token refresh) goes through BullMQ
+  queues in apps/worker — never trigger long-running external API calls from a request handler.
+- AI generation calls (Anthropic API) must request structured JSON output and validate/parse
+  it with a schema (zod) before saving — never trust raw model output directly into the DB.
+- Use the docs/ folder as source of truth for schema and API flows — when generating code that
+  touches the database schema or a platform integration, read the relevant doc first
+  (docs/02-system-architecture.md, docs/03-social-api-integration.md) rather than inventing
+  a different structure.
+- Write unit tests for: RBAC guards, the publish worker's retry logic, and approval token
+  validation — these are the highest-risk-of-silent-failure areas.
+- Prefer small, reviewable PRs per phase (see docs/04-cursor-build-plan.md) over large
+  multi-feature commits.
+
+## Things to never do
+- Never implement scraping or unofficial browser automation against Instagram/Facebook/YouTube.
+  Official APIs only.
+- Never auto-publish AI-generated captions without a human approval step in the flow.
+- Never expose platform API secrets or Anthropic API keys to the frontend bundle.

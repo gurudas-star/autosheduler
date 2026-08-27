@@ -1,0 +1,26 @@
+{
+  "name": "agencyflow",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @agencyflow/api --filter @agencyflow/web --filter @agencyflow/worker run dev",
+    "dev:web": "pnpm --filter @agencyflow/web dev",
+    "dev:api": "pnpm --filter @agencyflow/api dev",
+    "dev:worker": "pnpm --filter @agencyflow/worker dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint",
+    "test": "pnpm -r run test",
+    "db:generate": "pnpm --filter @agencyflow/api prisma:generate",
+    "db:migrate": "pnpm --filter @agencyflow/api prisma:migrate",
+    "db:push": "pnpm --filter @agencyflow/api prisma:push",
+    "db:seed": "pnpm --filter @agencyflow/api prisma:seed",
+    "redis:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-redis.ps1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "eslint": "^8.57.1",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}
